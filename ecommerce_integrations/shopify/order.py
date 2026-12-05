@@ -159,10 +159,16 @@ def get_order_items(order_items, setting, delivery_date, taxes_inclusive):
 			rate = _get_item_price(shopify_item, taxes_inclusive)
 			# 100% discount forces the rate to 0; a bare 0 rate gets back-filled from the price list
 			is_free_item = flt(rate) <= 0
+
+			item_name = (
+				frappe.db.get_value("Item", item_code, "item_name")
+				or (shopify_item.get("name") or "")[:140]
+			)
+
 			items.append(
 				{
 					"item_code": item_code,
-					"item_name": shopify_item.get("name"),
+					"item_name": item_name,
 					"rate": rate,
 					"is_free_item": 1 if is_free_item else 0,
 					"discount_percentage": 100 if is_free_item else 0,
